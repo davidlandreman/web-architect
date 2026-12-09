@@ -8,6 +8,23 @@ Instead of authoring static whole-building models or relying on image textures a
 
 ---
 
+## WebGPU Demo Showcase
+
+![1890s Italianate Painted-Brick Row Street Corridor](docs/images/01-italianate-row-corridor.png)
+*Stitched 6-building **1890s Italianate Painted-Brick Row** (1.28M virtualized LOD-0 triangles rendered in real time via Webnite) featuring hood-and-sill-only brick windows, paired cornice brackets, attic frieze eyebrow windows, continuous cast-iron storefronts, and neighbor-aware sidewalk setbacks.*
+
+| Cast-Iron Storefronts & Hood Detail | 1900s Main Street Commercial Corridor |
+| :---: | :---: |
+| ![Italianate Storefronts Close-Up](docs/images/02-italianate-storefronts-closeup.png) | ![1900s Main Street Corridor](docs/images/03-1900s-main-street-corridor.png) |
+| *Varied arched-arcade & canted cast-iron shopfronts, fanlight/vestibule doors, and sculpted hoods* | *6-archetype American Main Street block (1.10M virtualized tris): stepped parapet, brick loft, mansard row & taxpayer* |
+
+| Interactive Floorplan Cutaway & Real Interiors |
+| :---: |
+| ![Interactive Floorplan Cutaway](docs/images/04-interior-floor-cutaway.png) |
+| *Bay-aligned rooms, pier-aligned partitions, central stair core, structural columns, window treatments & interior lighting* |
+
+---
+
 ## Core Design Goals
 
 1. **Hyper-Detailed Geometry First (Nanite-Native):** Complex 3D profiles—molded cornices, paired S-scroll brackets, dentils, keystones, stone quoins, fluted cast-iron storefront columns, turned balusters, wrought-iron filigree, window sashes, hood-and-sill-only brick moldings, and rooftop machinery—are modeled as real micro-polygon geometry rather than faked with normal maps. Image textures and PBR texture maps are intentionally out of scope; visual richness comes from geometric relief, shadow-catching profiles, and cohesive architectural color/material palettes.
