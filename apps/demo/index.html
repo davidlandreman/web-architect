@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f6feb'/%3E%3Cpath d='M8 26V10l8-5 8 5v16h-5v-7h-6v7H8z' fill='white'/%3E%3C/svg%3E"
+    />
+    <title>Web-Architect × Webnite — Procedural Hyper-Detail City Architecture</title>
+  </head>
+  <body>
+    <div id="canvas-root"></div>
+
+    <div id="loading-overlay" class="loading-overlay visible" aria-live="polite" aria-busy="true">
+      <div class="loading-backdrop"></div>
+      <div class="loading-card">
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <div class="loading-title">Generating Architecture</div>
+        <div id="loading-stage" class="loading-stage">Initializing WebGPU renderer…</div>
+        <div class="loading-bar-track">
+          <div id="loading-bar-fill" class="loading-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <aside id="panel" class="panel">
+      <header class="panel-header">
+        <div>
+          <h1>web-architect</h1>
+          <p class="subtitle">Procedural Micro-Polygon Architecture × Webnite</p>
+        </div>
+        <button id="btn-toggle-json" class="btn-chip" title="Inspect or edit StyleGrammar JSON">
+          JSON Grammar
+        </button>
+      </header>
+
+      <div class="section">
+        <label class="field-label">Scene Mode</label>
+        <div class="segmented" id="scene-modes" style="margin-bottom: 10px">
+          <button data-mode="single" class="active">Single Building</button>
+          <button data-mode="corridor">Street Corridor</button>
+        </div>
+
+        <div id="corridor-controls" class="corridor-controls hidden">
+          <div class="row" style="justify-content: space-between; align-items: center; margin-bottom: 6px">
+            <label class="field-label" style="margin: 0">Corridor District Presets</label>
+            <button id="btn-rand-corridor" class="btn-primary" style="padding: 4px 10px; font-size: 11px">
+              Randomize Block
+            </button>
+          </div>
+          <div id="corridor-district-chips" class="district-chips"></div>
+
+          <div class="slider-row" style="margin-top: 8px">
+            <label for="rng-corridor-count">Buildings in Block</label>
+            <span id="val-corridor-count">6</span>
+          </div>
+          <input id="rng-corridor-count" type="range" min="3" max="8" step="1" value="6" />
+
+          <label class="field-label" style="margin-top: 8px">Included Building Types</label>
+          <div id="corridor-type-list" class="corridor-type-list"></div>
+        </div>
+
+        <div id="single-controls-top">
+          <label class="field-label" for="sel-preset">Architectural Style Preset</label>
+        <div class="row">
+          <select id="sel-preset"></select>
+          <button id="btn-rand-all" class="btn-primary" title="Randomize lot, floors, roof, balconies, composition &amp; seed">
+            Randomize
+          </button>
+        </div>
+
+        <label class="field-label" for="sel-palette">Building Material Palette</label>
+        <select id="sel-palette">
+          <option value="auto">Auto (Seeded Material Variant)</option>
+        </select>
+
+        <label class="field-label" for="sel-shape">Lot Footprint Shape</label>
+        <div class="row">
+          <select id="sel-shape">
+            <option value="rectangle">Rectangle</option>
+            <option value="chamfered_corner">Chamfered Corner</option>
+            <option value="dual_chamfer">Dual Chamfered Corners</option>
+            <option value="l_shape">L-Shape</option>
+            <option value="u_courtyard">U-Shape Courtyard</option>
+            <option value="t_shape">T-Shape</option>
+            <option value="courtyard_block">Hollow Courtyard Block</option>
+          </select>
+        </div>
+
+        <label class="field-label" for="sel-articulation">Wall Articulation (Insets / Outsets)</label>
+        <select id="sel-articulation">
+          <option value="auto">Auto (Seeded Wall Breaks)</option>
+          <option value="none">Flat Street Wall</option>
+          <option value="center_inset">Center Inset (Entry Court)</option>
+          <option value="center_outset">Center Outset (Pavilion)</option>
+          <option value="flanking_pavilions">Flanking End Pavilions</option>
+        </select>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="sel-lot-size">Lot Footprint Size</label>
+            <select id="sel-lot-size">
+              <option value="narrow_row">Narrow Row (8×16m)</option>
+              <option value="double_row">Double Row (12×16m)</option>
+              <option value="compact">Compact (18×14m)</option>
+              <option value="standard" selected>Standard (24×18m)</option>
+              <option value="grand">Grand Block (30×22m)</option>
+              <option value="monumental">Monumental (36×26m)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="sel-setback-tiers">Setback Terraces</label>
+            <select id="sel-setback-tiers">
+              <option value="auto" selected>Auto (Height &amp; Lot)</option>
+              <option value="0">None (0)</option>
+              <option value="1">1 Terrace</option>
+              <option value="2">2 Terraces</option>
+              <option value="3">3 Terraces (Ziggurat)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-checks">
+          <label class="checkbox-label">
+            <input type="checkbox" id="chk-party-walls" />
+            Mid-Block Party Walls
+          </label>
+        </div>
+        </div>
+      </div>
+
+      <div class="section" id="single-controls-mid">
+        <div class="slider-row">
+          <label for="rng-floors">Stories</label>
+          <span id="val-floors">6</span>
+        </div>
+        <input id="rng-floors" type="range" min="2" max="16" step="1" value="6" />
+
+        <div class="slider-row" style="margin-top: 6px">
+          <label for="rng-wealth">Wealth &amp; Budget</label>
+          <span id="val-wealth">80% (Upscale)</span>
+        </div>
+        <input id="rng-wealth" type="range" min="0" max="100" step="2" value="80" />
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="sel-roof">Roof Type</label>
+            <select id="sel-roof">
+              <option value="default">Style Default</option>
+              <option value="flat_parapet">Flat Parapet</option>
+              <option value="rooftop_deck">Rooftop Deck</option>
+              <option value="mansard">Mansard + Dormers</option>
+              <option value="hip">Hip Roof</option>
+              <option value="gable">Gable Roof</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="sel-balcony">Balconies</label>
+            <select id="sel-balcony">
+              <option value="default">Style Default</option>
+              <option value="none">None</option>
+              <option value="cantilevered">Cantilevered</option>
+              <option value="recessed_loggia">Recessed Loggias</option>
+              <option value="mixed">Mixed</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="field-label" for="sel-composition">Facade Composition &amp; Symmetry</label>
+        <select id="sel-composition">
+          <option value="auto">Style Auto (Symmetry % Chance)</option>
+          <option value="symmetric">Force Bilateral Symmetry</option>
+          <option value="asym:staggered_checkerboard">Asym: Staggered Checkerboard</option>
+          <option value="asym:golden_ratio_split">Asym: Golden Ratio Split</option>
+          <option value="asym:clustered_ribbons">Asym: Clustered Terrace Ribbons</option>
+          <option value="asym:expressed_stair_tower">Asym: Expressed Stair Tower</option>
+        </select>
+      </div>
+
+      <div class="section">
+        <div class="row seed-row" style="margin-top: 0">
+          <label class="field-label" for="inp-seed" style="margin: 0">Seed</label>
+          <input id="inp-seed" type="number" value="1908" />
+          <button id="btn-rand-seed" class="btn-primary">Randomize</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <label class="field-label">Time of Day &amp; Window Interiors</label>
+        <div class="segmented" id="lighting-modes">
+          <button data-night="0.0" class="active">Day</button>
+          <button data-night="0.62">Dusk</button>
+          <button data-night="1.0">Night</button>
+        </div>
+
+        <div class="slider-row" style="margin-top: 10px">
+          <label for="rng-cutaway">Floor Cutaway Slicer</label>
+          <span id="val-cutaway">Full</span>
+        </div>
+        <input id="rng-cutaway" type="range" min="0" max="100" step="1" value="100" />
+      </div>
+
+      <div class="section">
+        <label class="field-label" for="sel-viz">Webnite Nanite Visualization</label>
+        <select id="sel-viz">
+          <option value="pbr">Shaded Architectural Clay</option>
+          <option value="clusters">Meshlet Clusters</option>
+          <option value="lod-level">LOD Heatmap</option>
+          <option value="triangles">Micro-Triangles Wireframe</option>
+          <option value="normals">World Normals</option>
+          <option value="error-heatmap">Cluster Overlay</option>
+        </select>
+
+        <div class="slider-row" style="margin-top: 8px">
+          <label for="rng-budget">Webnite Tri Budget</label>
+          <span id="val-budget">400k</span>
+        </div>
+        <input id="rng-budget" type="range" min="40000" max="1200000" step="20000" value="400000" />
+      </div>
+
+      <div class="section stats" id="stats-box">
+        <div><span>Virtualized LOD-0</span><strong id="st-virt">—</strong></div>
+        <div><span>Rendered Tris</span><strong id="st-rend">—</strong></div>
+        <div><span>Active Clusters</span><strong id="st-clust">—</strong></div>
+        <div><span>Draw Calls / FPS</span><strong id="st-fps">—</strong></div>
+        <div><span>Rooms / Windows</span><strong id="st-rooms">—</strong></div>
+        <div><span>Balconies / Decks</span><strong id="st-balc">—</strong></div>
+        <div><span>Catalog Instances</span><strong id="st-inst">—</strong></div>
+        <div><span>Budget Spent</span><strong id="st-budget">—</strong></div>
+        <div><span>Compile + DAG</span><strong id="st-time">—</strong></div>
+      </div>
+
+      <details class="budget-ledger" id="budget-ledger">
+        <summary>Itemized Kit Budget Ledger</summary>
+        <div id="budget-items" class="budget-items"></div>
+      </details>
+
+      <div id="status-banner" class="status-banner">Initializing WebGPU...</div>
+    </aside>
+
+    <section id="json-drawer" class="json-drawer hidden">
+      <div class="drawer-header">
+        <strong>Live StyleGrammar JSON (LLM Schema-Validated)</strong>
+        <div>
+          <button id="btn-apply-json" class="btn-primary">Validate &amp; Recompile</button>
+          <button id="btn-close-json" class="btn-chip">Close</button>
+        </div>
+      </div>
+      <textarea id="txt-grammar" spellcheck="false"></textarea>
+      <pre id="json-feedback" class="json-feedback"></pre>
+    </section>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

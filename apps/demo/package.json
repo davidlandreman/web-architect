@@ -1,0 +1,20 @@
+{
+  "name": "@web-architect/demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@web-architect/catalog": "0.1.0",
+    "@web-architect/core": "0.1.0",
+    "@web-architect/llm": "0.1.0",
+    "@web-architect/webnite-adapter": "0.1.0",
+    "three": "^0.187.0",
+    "webnite": "file:../../../webnite"
+  }
+}

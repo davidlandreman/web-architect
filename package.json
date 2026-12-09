@@ -1,0 +1,27 @@
+{
+  "name": "web-architect",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm --workspace=@web-architect/demo run dev",
+    "build": "npm run build:packages && npm --workspace=@web-architect/demo run build",
+    "build:packages": "npm --workspace=@web-architect/core run build && npm --workspace=@web-architect/catalog run build && npm --workspace=@web-architect/llm run build && npm --workspace=@web-architect/webnite-adapter run build",
+    "typecheck": "tsc -b packages/core packages/catalog packages/llm packages/webnite-adapter && npm --workspace=@web-architect/demo run typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "bake:catalog": "tsx packages/catalog/scripts/bake-catalog.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/three": "^0.187.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0",
+    "vitest": "^3.1.0"
+  }
+}

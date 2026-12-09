@@ -1,0 +1,22 @@
+{
+  "name": "@web-architect/webnite-adapter",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@web-architect/catalog": "0.1.0",
+    "@web-architect/core": "0.1.0",
+    "three": "^0.187.0",
+    "webnite": "file:../../../webnite"
+  }
+}
