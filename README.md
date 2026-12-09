@@ -202,6 +202,19 @@ instance.setCutawayY(12.5);    // Interactive floor-plan cutaway height
 - **[Micro-Mesh Authoring Guide](docs/MICROMESH_AUTHORING.md):** Complete specification for sculpting hyper-detailed micro-meshes, local-space coordinate & pivot conventions, `MeshBuilder` recipes, tagging & auto-costing rules, `.glb` / Meshy ingestion, and scaling catalog production with parallel LLM subagents.
 - **[AGENTS.md](AGENTS.md):** Architecture map, hard geometric & winding invariants, rendering constraints, and verification workflows for AI agents and contributors.
 
+---
+
+## WebGPU Ecosystem
+
+Part of a suite of modular Three.js WebGPU (`three/webgpu` + `three/tsl`) libraries designed to compose together for high-fidelity browser worlds and city simulators:
+
+| Library | Role |
+| :--- | :--- |
+| **[`webnite`](https://github.com/davidlandreman/webnite)** | Nanite-style virtualized micro-polygon Cluster-DAG geometry, GPU frustum/backface culling & exact runtime triangle-budget solver |
+| **[`weblumen`](https://github.com/davidlandreman/weblumen)** | Lumen-style real-time 3D Radiance Cascades Global Illumination, hybrid reflections & tiled many-light direct lighting |
+| **[`websubstrate`](https://github.com/davidlandreman/websubstrate)** | Substrate-style composable PBR material layering, 3D snow accumulation & drift deformation, rain puddles & procedural road wear |
+| **[`web-architect`](https://github.com/davidlandreman/web-architect)** *(this repo)* | Deterministic procedural micro-polygon architecture compiler, 194-piece architectural catalog & stitched city street corridors |
+
 ## License
 
 [MIT](LICENSE)
