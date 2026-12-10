@@ -17,6 +17,6 @@
     "@web-architect/catalog": "0.1.0",
     "@web-architect/core": "0.1.0",
     "three": "^0.187.0",
-    "webnite": "file:../../../webnite"
+    "webnite": "github:davidlandreman/webnite"
   }
 }

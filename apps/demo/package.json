@@ -15,6 +15,6 @@
     "@web-architect/llm": "0.1.0",
     "@web-architect/webnite-adapter": "0.1.0",
     "three": "^0.187.0",
-    "webnite": "file:../../../webnite"
+    "webnite": "github:davidlandreman/webnite"
   }
 }
