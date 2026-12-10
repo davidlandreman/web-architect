@@ -11,3 +11,5 @@ export * from './facade/compositionSolver.js';
 export * from './catalog/matcher.js';
 export * from './validator/validator.js';
 export * from './compiler/compileBuilding.js';
+export * from './compiler/compileSingleFamily.js';
+export * from './compiler/constructionTiers.js';

@@ -10,7 +10,9 @@ import {
   createFootprintPreset,
 } from '@web-architect/core';
 import {
+  CIVIC_1920S_COURTHOUSE_BANK,
   CORRIDOR_1900S_GRAMMARS,
+  CORRIDOR_1920S_THEATER,
   CORRIDOR_BRICK_LOFT,
   CORRIDOR_BRICK_TAXPAYER,
   CORRIDOR_BUFF_COMMERCIAL,
@@ -23,8 +25,24 @@ import {
   type CorridorSlotSpec,
 } from './corridor1900s.js';
 
+import { SUBURBAN_1970S_BILEVEL } from './suburban1970s.js';
+import { VICTORIAN_1900S_SFR } from './victorianSFR.js';
+import {
+  CRAFTSMAN_1910S_SFR,
+  FOURSQUARE_1900S_SFR,
+  SECOND_EMPIRE_1880S_SFR,
+} from './heritage1900sSFR.js';
+import {
+  SUBURBAN_1990S_COLONIAL,
+  SUBURBAN_1990S_GRAMMARS,
+  SUBURBAN_1990S_NEO_ECLECTIC,
+  SUBURBAN_1990S_RANCH,
+} from './suburban1990s.js';
+
 export {
+  CIVIC_1920S_COURTHOUSE_BANK,
   CORRIDOR_1900S_GRAMMARS,
+  CORRIDOR_1920S_THEATER,
   CORRIDOR_BRICK_LOFT,
   CORRIDOR_BRICK_TAXPAYER,
   CORRIDOR_BUFF_COMMERCIAL,
@@ -32,6 +50,15 @@ export {
   CORRIDOR_STEPPED_BLOCK,
   CORRIDOR_TRIPARTITE_INFILL,
   CORRIDOR_VICTORIAN_MANSARD,
+  CRAFTSMAN_1910S_SFR,
+  FOURSQUARE_1900S_SFR,
+  SECOND_EMPIRE_1880S_SFR,
+  SUBURBAN_1970S_BILEVEL,
+  SUBURBAN_1990S_COLONIAL,
+  SUBURBAN_1990S_GRAMMARS,
+  SUBURBAN_1990S_NEO_ECLECTIC,
+  SUBURBAN_1990S_RANCH,
+  VICTORIAN_1900S_SFR,
   generateCorridorBlockSpecs,
   type CorridorSlotSpec,
 };
@@ -700,6 +727,14 @@ export const MODERN_RESIDENTIAL_MIDRISE: StyleGrammar = StyleGrammarSchema.parse
 export const STYLE_GRAMMAR_PRESETS: Record<string, StyleGrammar> = {
   historical_mixed_commercial: HISTORICAL_MIXED_COMMERCIAL,
   corridor_italianate_row: CORRIDOR_ITALIANATE_ROW,
+  suburban_1990s_colonial: SUBURBAN_1990S_COLONIAL,
+  suburban_1990s_neo_eclectic: SUBURBAN_1990S_NEO_ECLECTIC,
+  suburban_1990s_ranch: SUBURBAN_1990S_RANCH,
+  suburban_1970s_bilevel: SUBURBAN_1970S_BILEVEL,
+  victorian_1900s_sfr: VICTORIAN_1900S_SFR,
+  foursquare_1900s_sfr: FOURSQUARE_1900S_SFR,
+  craftsman_1910s_sfr: CRAFTSMAN_1910S_SFR,
+  second_empire_1880s_sfr: SECOND_EMPIRE_1880S_SFR,
   corridor_brick_loft: CORRIDOR_BRICK_LOFT,
   corridor_victorian_mansard: CORRIDOR_VICTORIAN_MANSARD,
   corridor_taxpayer_2f: CORRIDOR_BRICK_TAXPAYER,
@@ -752,6 +787,150 @@ export const DEMO_PRESETS: DemoPresetBundle[] = [
       wealth: 0.74,
       age: 0.32,
       generateInteriors: true,
+    },
+  },
+  {
+    id: 'suburban_1990s_colonial',
+    label: '1990s 2-Story Suburban Colonial',
+    grammar: SUBURBAN_1990S_COLONIAL,
+    defaultShape: 'rectangle',
+    defaultProgram: {
+      id: 'bldg_sub90s_colonial',
+      seed: 1994,
+      footprint: createFootprintPreset('rectangle', { width: 15.6, depth: 9.6 }),
+      occupancy: 'single_family',
+      totalFloors: 2,
+      era: '1990s',
+      wealth: 0.64,
+      age: 0.2,
+      generateInteriors: true,
+      garageSideOverride: 'right',
+    },
+  },
+  {
+    id: 'suburban_1990s_neo_eclectic',
+    label: '1990s Neo-Eclectic Cross-Gable',
+    grammar: SUBURBAN_1990S_NEO_ECLECTIC,
+    defaultShape: 'rectangle',
+    defaultProgram: {
+      id: 'bldg_sub90s_neo',
+      seed: 1997,
+      footprint: createFootprintPreset('rectangle', { width: 16.8, depth: 10.2 }),
+      occupancy: 'single_family',
+      totalFloors: 2,
+      era: '1990s',
+      wealth: 0.78,
+      age: 0.16,
+      generateInteriors: true,
+      garageSideOverride: 'right',
+    },
+  },
+  {
+    id: 'suburban_1990s_ranch',
+    label: '1990s 1-Story Suburban Ranch',
+    grammar: SUBURBAN_1990S_RANCH,
+    defaultShape: 'rectangle',
+    defaultProgram: {
+      id: 'bldg_sub90s_ranch',
+      seed: 1992,
+      footprint: createFootprintPreset('rectangle', { width: 16.0, depth: 9.6 }),
+      occupancy: 'single_family',
+      totalFloors: 1,
+      era: '1990s',
+      wealth: 0.58,
+      age: 0.22,
+      generateInteriors: true,
+      garageSideOverride: 'left',
+    },
+  },
+  {
+    id: 'suburban_1970s_bilevel',
+    label: '1970s Bi-Level (Raised Ranch)',
+    grammar: SUBURBAN_1970S_BILEVEL,
+    defaultShape: 'rectangle',
+    defaultProgram: {
+      id: 'bldg_sub70s_bilevel',
+      seed: 1974,
+      footprint: createFootprintPreset('rectangle', { width: 15.2, depth: 8.8 }),
+      occupancy: 'single_family',
+      totalFloors: 2,
+      era: '1970s',
+      wealth: 0.56,
+      age: 0.36,
+      generateInteriors: true,
+      garageSideOverride: 'right',
+    },
+  },
+  {
+    id: 'victorian_1900s_sfr',
+    label: '1900s Queen Anne Victorian House',
+    grammar: VICTORIAN_1900S_SFR,
+    defaultShape: 'rectangle',
+    defaultProgram: {
+      id: 'bldg_vic1900s_sfr',
+      seed: 1898,
+      footprint: createFootprintPreset('rectangle', { width: 15.0, depth: 10.2 }),
+      occupancy: 'single_family',
+      totalFloors: 2,
+      era: '1900s',
+      wealth: 0.78,
+      age: 0.35,
+      generateInteriors: true,
+      garageSideOverride: 'right',
+    },
+  },
+  {
+    id: 'foursquare_1900s_sfr',
+    label: '1900s American Foursquare',
+    grammar: FOURSQUARE_1900S_SFR,
+    defaultShape: 'rectangle',
+    defaultProgram: {
+      id: 'bldg_fs1900s_sfr',
+      seed: 1906,
+      footprint: createFootprintPreset('rectangle', { width: 13.8, depth: 9.8 }),
+      occupancy: 'single_family',
+      totalFloors: 2,
+      era: '1900s',
+      wealth: 0.68,
+      age: 0.3,
+      generateInteriors: true,
+      garageSideOverride: 'left',
+    },
+  },
+  {
+    id: 'craftsman_1910s_sfr',
+    label: '1910s Craftsman Bungalow',
+    grammar: CRAFTSMAN_1910S_SFR,
+    defaultShape: 'rectangle',
+    defaultProgram: {
+      id: 'bldg_cr1910s_sfr',
+      seed: 1914,
+      footprint: createFootprintPreset('rectangle', { width: 14.4, depth: 10.6 }),
+      occupancy: 'single_family',
+      totalFloors: 1,
+      era: '1910s',
+      wealth: 0.66,
+      age: 0.28,
+      generateInteriors: true,
+      garageSideOverride: 'right',
+    },
+  },
+  {
+    id: 'second_empire_1880s_sfr',
+    label: '1880s Second Empire Mansard House',
+    grammar: SECOND_EMPIRE_1880S_SFR,
+    defaultShape: 'rectangle',
+    defaultProgram: {
+      id: 'bldg_se1880s_sfr',
+      seed: 1882,
+      footprint: createFootprintPreset('rectangle', { width: 14.2, depth: 10.4 }),
+      occupancy: 'single_family',
+      totalFloors: 3,
+      era: '1880s',
+      wealth: 0.84,
+      age: 0.4,
+      generateInteriors: true,
+      garageSideOverride: 'left',
     },
   },
   {
@@ -932,6 +1111,39 @@ export const CORRIDOR_DISTRICT_PRESETS: readonly CorridorDistrictPreset[] = [
     defaultCount: 6,
   },
   {
+    id: 'suburban_1990s',
+    label: '1990s Suburbia',
+    presetIds: [
+      'suburban_1990s_colonial',
+      'suburban_1990s_neo_eclectic',
+      'suburban_1990s_ranch',
+    ],
+    defaultCount: 5,
+  },
+  {
+    id: 'suburban_1970s_bilevels',
+    label: '1970s Bi-Levels',
+    presetIds: ['suburban_1970s_bilevel'],
+    defaultCount: 5,
+  },
+  {
+    id: 'victorian_1900s_houses',
+    label: '1900s Victorians',
+    presetIds: ['victorian_1900s_sfr'],
+    defaultCount: 5,
+  },
+  {
+    id: 'historic_1900s_homes',
+    label: '1900s Historic St.',
+    presetIds: [
+      'second_empire_1880s_sfr',
+      'victorian_1900s_sfr',
+      'foursquare_1900s_sfr',
+      'craftsman_1910s_sfr',
+    ],
+    defaultCount: 6,
+  },
+  {
     id: 'italianate_row',
     label: 'Italianate Row',
     presetIds: ['corridor_italianate_row'],
@@ -1046,6 +1258,126 @@ const CORRIDOR_TYPE_PROFILES: Record<string, CorridorTypeProfile> = {
     allowArticulation: true,
     allowCornerChamfer: false,
     allowSetbacks: true,
+  },
+  suburban_1990s_colonial: {
+    minW: 14.8,
+    maxW: 16.6,
+    minD: 9.0,
+    maxD: 10.2,
+    minFloors: 2,
+    maxFloors: 2,
+    minWealth: 0.52,
+    maxWealth: 0.78,
+    occupancy: 'single_family',
+    roofChoices: ['gable', 'gable', 'hip'],
+    allowArticulation: false,
+    allowCornerChamfer: false,
+    allowSetbacks: false,
+  },
+  suburban_1990s_neo_eclectic: {
+    minW: 16.0,
+    maxW: 18.4,
+    minD: 9.6,
+    maxD: 10.8,
+    minFloors: 2,
+    maxFloors: 2,
+    minWealth: 0.68,
+    maxWealth: 0.94,
+    occupancy: 'single_family',
+    roofChoices: ['gable', 'gable', 'hip'],
+    allowArticulation: false,
+    allowCornerChamfer: false,
+    allowSetbacks: false,
+  },
+  suburban_1990s_ranch: {
+    minW: 15.2,
+    maxW: 17.2,
+    minD: 9.0,
+    maxD: 10.2,
+    minFloors: 1,
+    maxFloors: 1,
+    minWealth: 0.45,
+    maxWealth: 0.74,
+    occupancy: 'single_family',
+    roofChoices: ['gable', 'hip'],
+    allowArticulation: false,
+    allowCornerChamfer: false,
+    allowSetbacks: false,
+  },
+  suburban_1970s_bilevel: {
+    minW: 14.0,
+    maxW: 16.4,
+    minD: 8.2,
+    maxD: 9.2,
+    minFloors: 2,
+    maxFloors: 2,
+    minWealth: 0.44,
+    maxWealth: 0.72,
+    occupancy: 'single_family',
+    roofChoices: ['gable', 'gable', 'hip'],
+    allowArticulation: false,
+    allowCornerChamfer: false,
+    allowSetbacks: false,
+  },
+  victorian_1900s_sfr: {
+    minW: 13.8,
+    maxW: 16.0,
+    minD: 9.8,
+    maxD: 11.2,
+    minFloors: 2,
+    maxFloors: 2,
+    minWealth: 0.65,
+    maxWealth: 0.92,
+    occupancy: 'single_family',
+    roofChoices: ['gable'],
+    allowArticulation: false,
+    allowCornerChamfer: false,
+    allowSetbacks: false,
+  },
+  foursquare_1900s_sfr: {
+    minW: 12.8,
+    maxW: 14.8,
+    minD: 9.2,
+    maxD: 10.4,
+    minFloors: 2,
+    maxFloors: 2,
+    minWealth: 0.56,
+    maxWealth: 0.82,
+    occupancy: 'single_family',
+    roofChoices: ['hip', 'gable'],
+    allowArticulation: false,
+    allowCornerChamfer: false,
+    allowSetbacks: false,
+  },
+  craftsman_1910s_sfr: {
+    minW: 13.4,
+    maxW: 15.2,
+    minD: 9.8,
+    maxD: 11.4,
+    minFloors: 1,
+    maxFloors: 1,
+    minWealth: 0.54,
+    maxWealth: 0.8,
+    occupancy: 'single_family',
+    roofChoices: ['gable'],
+    allowArticulation: false,
+    allowCornerChamfer: false,
+    allowSetbacks: false,
+  },
+  second_empire_1880s_sfr: {
+    minW: 13.2,
+    maxW: 15.2,
+    minD: 9.8,
+    maxD: 11.0,
+    minFloors: 3,
+    maxFloors: 3,
+    minWealth: 0.72,
+    maxWealth: 0.94,
+    occupancy: 'single_family',
+    roofChoices: ['mansard'],
+    allowArticulation: false,
+    allowCornerChamfer: false,
+    allowSetbacks: false,
   },
   corridor_italianate_row: {
     minW: 8.8,
@@ -1280,6 +1612,66 @@ export function generateCustomCorridorSpecs(
         slotsMeta[i].totalFloors = alt;
       }
     }
+  }
+
+  const isSuburbanStreet = slotsMeta.every((s) => s.prof.occupancy === 'single_family');
+
+  if (isSuburbanStreet) {
+    // Detached suburban residential subdivision street: generous side-yard grass spacing (5–6.5m),
+    // deep front lawns behind the sidewalk, alternating left/right garage orientation, zero party walls!
+    const sideYards = slotsMeta.map(() => Number(rng.range(4.8, 6.4).toFixed(2)));
+    const totalSpan =
+      slotsMeta.reduce((acc, s) => acc + s.width, 0) +
+      sideYards.slice(0, Math.max(0, slotsMeta.length - 1)).reduce((acc, g) => acc + g, 0);
+    const frontLawnLineZ = 1.6; // ~9m front grass yard back from sidewalk!
+    let cursorX = -totalSpan * 0.5;
+
+    return slotsMeta.map((s, idx) => {
+      const gap = sideYards[idx] ?? 5.4;
+      const offsetX = cursorX + s.width * 0.5;
+      cursorX += s.width + gap;
+      const frontSetback = Number(rng.range(0.0, 1.45).toFixed(2));
+      const offsetZ = frontLawnLineZ - frontSetback - s.depth * 0.5;
+
+      const footprint = createFootprintPreset('rectangle', {
+        width: s.width,
+        depth: s.depth,
+        midBlockPartyWalls: false,
+      });
+
+      const program: BuildingProgram = {
+        id: `suburban_${idx}_${s.presetId}`,
+        seed: seed + idx * 193,
+        footprint,
+        occupancy: 'single_family',
+        totalFloors: s.totalFloors,
+        era: s.grammar.era,
+        wealth: s.wealth,
+        age: 0.18,
+        roofType: s.roofType,
+        setbacks: [],
+        setbackTiers: 0,
+        generateInteriors: true,
+        articulationMode: 'none',
+        paletteVariantId: s.paletteVariantId,
+        symmetryOverride: 'symmetric',
+        garageSideOverride: idx % 2 === 0 ? 'right' : 'left',
+      };
+
+      return {
+        id: program.id,
+        label: s.grammar.name,
+        offsetX,
+        offsetZ,
+        frontSetback,
+        isSuburbanDetached: true,
+        lotWidth: s.width + gap,
+        width: s.width,
+        depth: s.depth,
+        grammar: s.grammar,
+        program,
+      };
+    });
   }
 
   const totalWidth = slotsMeta.reduce((acc, s) => acc + s.width, 0);

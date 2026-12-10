@@ -202,6 +202,108 @@ async function main(): Promise<void> {
   resizeStreetPlinth(64);
   scene.add(streetGroup);
 
+  // Detached Suburban Neighborhood Site (lush grass lawns, concrete driveways, porch walkways, curb & street!)
+  const suburbanSiteGroup = new THREE.Group();
+  suburbanSiteGroup.visible = false;
+  scene.add(suburbanSiteGroup);
+
+  const lawnMat = new THREE.MeshStandardMaterial({ color: '#587846', roughness: 0.96, metalness: 0.0 });
+  const parkwayMat = new THREE.MeshStandardMaterial({ color: '#527041', roughness: 0.96, metalness: 0.0 });
+  const concreteMat = new THREE.MeshStandardMaterial({ color: '#bab6ad', roughness: 0.88, metalness: 0.02 });
+  const subCurbMat = new THREE.MeshStandardMaterial({ color: '#cbc7be', roughness: 0.85, metalness: 0.02 });
+  const subRoadMat = new THREE.MeshStandardMaterial({ color: '#33363b', roughness: 0.94, metalness: 0.03 });
+
+  const rebuildSuburbanSite = (
+    entries: Array<{ offsetX: number; offsetZ: number; siteHint: NonNullable<WebniteBuildingInstance['building']['siteHint']> }>,
+    isStreetMode: boolean
+  ) => {
+    while (suburbanSiteGroup.children.length > 0) {
+      const child = suburbanSiteGroup.children.pop()!;
+      if (child instanceof THREE.Mesh) child.geometry.dispose();
+    }
+    if (entries.length === 0) {
+      suburbanSiteGroup.visible = false;
+      return;
+    }
+
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minZ = Infinity;
+    let maxZ = -Infinity;
+    for (const e of entries) {
+      minX = Math.min(minX, e.offsetX + e.siteHint.houseMinX);
+      maxX = Math.max(maxX, e.offsetX + e.siteHint.houseMaxX);
+      minZ = Math.min(minZ, e.offsetZ + e.siteHint.houseMinZ);
+      maxZ = Math.max(maxZ, e.offsetZ + e.siteHint.houseMaxZ);
+    }
+
+    const padX = isStreetMode ? 14 : 9;
+    const spanX = Math.max(34, maxX - minX + padX * 2);
+    const midX = (minX + maxX) * 0.5;
+    const backZ = minZ - (isStreetMode ? 12 : 8);
+    const sidewalkZ0 = isStreetMode ? 11.2 : maxZ + 6.8;
+    const sidewalkZ1 = sidewalkZ0 + 1.5;
+    const curbZ = sidewalkZ1 + 1.8;
+
+    // 1. Main green residential lawn extending from backyards to front sidewalk
+    const mainLawnD = sidewalkZ0 - backZ;
+    const mainLawn = new THREE.Mesh(new THREE.BoxGeometry(spanX, 0.08, mainLawnD), lawnMat);
+    mainLawn.position.set(midX, -0.04, backZ + mainLawnD * 0.5);
+    mainLawn.receiveShadow = true;
+    suburbanSiteGroup.add(mainLawn);
+
+    // 2. Concrete sidewalk, grass parkway strip, curb, and cozy residential street
+    const swMesh = new THREE.Mesh(new THREE.BoxGeometry(spanX, 0.09, sidewalkZ1 - sidewalkZ0), concreteMat);
+    swMesh.position.set(midX, -0.03, (sidewalkZ0 + sidewalkZ1) * 0.5);
+    swMesh.receiveShadow = true;
+    suburbanSiteGroup.add(swMesh);
+
+    const parkwayD = curbZ - sidewalkZ1;
+    const parkway = new THREE.Mesh(new THREE.BoxGeometry(spanX, 0.08, parkwayD), parkwayMat);
+    parkway.position.set(midX, -0.04, sidewalkZ1 + parkwayD * 0.5);
+    parkway.receiveShadow = true;
+    suburbanSiteGroup.add(parkway);
+
+    const sCurb = new THREE.Mesh(new THREE.BoxGeometry(spanX, 0.14, 0.22), subCurbMat);
+    sCurb.position.set(midX, -0.03, curbZ);
+    sCurb.receiveShadow = true;
+    suburbanSiteGroup.add(sCurb);
+
+    const roadD = isStreetMode ? 11.5 : 8.5;
+    const sRoad = new THREE.Mesh(new THREE.BoxGeometry(spanX + 4, 0.06, roadD), subRoadMat);
+    sRoad.position.set(midX, -0.05, curbZ + 0.11 + roadD * 0.5);
+    sRoad.receiveShadow = true;
+    suburbanSiteGroup.add(sRoad);
+
+    // 3. Per-house concrete driveways aligned cleanly to each garage + front entry walkways to porch steps!
+    for (const e of entries) {
+      const h = e.siteHint;
+      const garX = e.offsetX + h.garageCenterX;
+      const garZ = e.offsetZ + h.garageFrontZ;
+      const porchX = e.offsetX + h.porchCenterX;
+      const porchZ = e.offsetZ + h.porchFrontZ;
+
+      if (h.garageWidth > 1.0) {
+        const driveW = Math.min(5.6, Math.max(3.2, h.garageWidth - 0.7));
+        const driveEndZ = curbZ + 0.1;
+        const driveLen = Math.max(2.0, driveEndZ - (garZ - 0.12));
+        const drive = new THREE.Mesh(new THREE.BoxGeometry(driveW, 0.05, driveLen), concreteMat);
+        drive.position.set(garX, -0.005, garZ - 0.12 + driveLen * 0.5);
+        drive.receiveShadow = true;
+        suburbanSiteGroup.add(drive);
+      }
+
+      // Front walkway connecting porch steps to the front sidewalk (and bridging to driveway!)
+      const walkLen = Math.max(1.5, sidewalkZ0 + 0.1 - (porchZ - 0.1));
+      const walk = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.045, walkLen), concreteMat);
+      walk.position.set(porchX, -0.004, porchZ - 0.1 + walkLen * 0.5);
+      walk.receiveShadow = true;
+      suburbanSiteGroup.add(walk);
+    }
+
+    suburbanSiteGroup.visible = true;
+  };
+
   const webnite = new WebniteSystem(scene, {
     budget: { mode: 'triangle-budget', triangleBudget: 400_000 },
     visualizationMode: 'pbr',
@@ -450,13 +552,31 @@ async function main(): Promise<void> {
     const resolvedTiers: SetbackTiersMode =
       state.enableSetbacks === false ? 0 : state.setbackTiers;
 
+    const isSingleFamily = preset.defaultProgram.occupancy === 'single_family';
+    const fpDims = isSingleFamily
+      ? {
+          width:
+            state.lotSize === 'grand' || state.lotSize === 'monumental'
+              ? 18.6
+              : state.lotSize === 'compact' || state.lotSize === 'narrow_row'
+                ? 13.8
+                : 16.0,
+          depth:
+            state.lotSize === 'grand' || state.lotSize === 'monumental'
+              ? 10.6
+              : state.lotSize === 'compact'
+                ? 8.8
+                : 9.8,
+        }
+      : dims;
+
     return {
       id: `${preset.id}_${state.shape}`,
       seed: state.seed,
-      footprint: createFootprintPreset(state.shape, {
-        width: dims.width,
-        depth: dims.depth,
-        midBlockPartyWalls: state.partyWalls,
+      footprint: createFootprintPreset(isSingleFamily ? 'rectangle' : state.shape, {
+        width: fpDims.width,
+        depth: fpDims.depth,
+        midBlockPartyWalls: isSingleFamily ? false : state.partyWalls,
       }),
       occupancy: preset.defaultProgram.occupancy,
       totalFloors: state.floors,
@@ -513,13 +633,23 @@ async function main(): Promise<void> {
     let maxTopY = 8;
 
     let corridorTotalWidth = 64;
+    let isSuburbanStreet = false;
+    const suburbanSiteEntries: Array<{
+      offsetX: number;
+      offsetZ: number;
+      siteHint: NonNullable<WebniteBuildingInstance['building']['siteHint']>;
+    }> = [];
+
     if (isCorridor) {
       const slots = generateCustomCorridorSpecs(state.seed, {
         presetIds: state.corridorPresetIds,
         count: state.corridorCount,
       });
-      corridorTotalWidth = slots.reduce((acc, s) => acc + s.width, 0);
-      resizeStreetPlinth(corridorTotalWidth);
+      isSuburbanStreet = slots.every((s) => s.isSuburbanDetached);
+      corridorTotalWidth = slots.reduce((acc, s) => acc + (s.lotWidth ?? s.width), 0);
+      streetGroup.visible = !isSuburbanStreet;
+      grid.visible = !isSuburbanStreet;
+      if (!isSuburbanStreet) resizeStreetPlinth(corridorTotalWidth);
       for (let i = 0; i < slots.length; i++) {
         const slot = slots[i];
         setLoadingState(
@@ -533,6 +663,13 @@ async function main(): Promise<void> {
           return;
         }
         const compiled = compileBuilding(slot.program, slot.grammar, manifests);
+        if (compiled.siteHint) {
+          suburbanSiteEntries.push({
+            offsetX: slot.offsetX,
+            offsetZ: slot.offsetZ,
+            siteHint: compiled.siteHint,
+          });
+        }
         const built = await createWebniteBuilding(compiled, catalog, {
           catalogGeometryCache: catalogGeoCache,
           maxDynamicInteriorLights: 4,
@@ -555,11 +692,24 @@ async function main(): Promise<void> {
         for (const cInst of compiled.instances) allUniqueKits.add(cInst.assetId);
         maxTopY = Math.max(maxTopY, compiled.bounds.max[1] + 0.5);
       }
+      if (isSuburbanStreet) {
+        rebuildSuburbanSite(suburbanSiteEntries, true);
+      } else {
+        suburbanSiteGroup.visible = false;
+      }
     } else {
       const grammar = getActiveGrammar();
       const program = buildCurrentProgram();
       const compiled = compileBuilding(program, grammar, manifests);
       if (myBuild !== buildCounter) return;
+      const isSingleSuburban = Boolean(compiled.siteHint);
+      grid.visible = !isSingleSuburban;
+      streetGroup.visible = false;
+      if (compiled.siteHint) {
+        rebuildSuburbanSite([{ offsetX: 0, offsetZ: 0, siteHint: compiled.siteHint }], false);
+      } else {
+        suburbanSiteGroup.visible = false;
+      }
 
       setLoadingState(true, 'Building Webnite Cluster DAGs…', 0.24);
       await waitForPaint(1);
@@ -669,10 +819,15 @@ async function main(): Promise<void> {
       if (isCorridor) {
         // Dynamically frame the 3/4 street-level boulevard angle based on total block width & height!
         const halfW = corridorTotalWidth * 0.5;
-        const camDist = Math.max(30, halfW * 1.12);
-        const targetY = Math.max(7.0, maxTopY * 0.36);
-        controls.target.set(-halfW * 0.08, targetY, 4.5);
-        camera.position.set(halfW * 0.95 + 8, Math.max(11, targetY * 1.35), camDist + 10);
+        if (isSuburbanStreet) {
+          controls.target.set(-halfW * 0.05, 4.2, 1.5);
+          camera.position.set(halfW * 0.78 + 10, 12.5, Math.max(28, halfW * 0.75 + 16));
+        } else {
+          const camDist = Math.max(30, halfW * 1.12);
+          const targetY = Math.max(7.0, maxTopY * 0.36);
+          controls.target.set(-halfW * 0.08, targetY, 4.5);
+          camera.position.set(halfW * 0.95 + 8, Math.max(11, targetY * 1.35), camDist + 10);
+        }
         controls.update();
       } else {
         const c = primaryCompiled.bounds.center;
@@ -775,10 +930,11 @@ async function main(): Promise<void> {
       preset.id === 'corridor_brick_loft' ||
       preset.id === 'corridor_taxpayer_2f' ||
       preset.id === 'corridor_buff_commercial';
+    const isSingleFamilyPreset = preset.defaultProgram.occupancy === 'single_family';
     state.lotSize = isNarrowPreset ? 'narrow_row' : isDoubleRowPreset ? 'double_row' : 'standard';
     state.partyWalls = isNarrowPreset || isDoubleRowPreset;
-    state.articulationMode = isNarrowPreset || isDoubleRowPreset ? 'none' : 'auto';
-    state.setbackTiers = 'auto';
+    state.articulationMode = isNarrowPreset || isDoubleRowPreset || isSingleFamilyPreset ? 'none' : 'auto';
+    state.setbackTiers = isSingleFamilyPreset ? 0 : 'auto';
     state.enableSetbacks = undefined;
     state.floors = preset.defaultProgram.totalFloors;
     state.wealth = preset.defaultProgram.wealth;

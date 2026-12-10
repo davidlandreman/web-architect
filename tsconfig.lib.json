@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "declaration": true,
+    "declarationMap": true,
+    "rootDir": ".",
+    "outDir": "./dist/lib/types",
+    "baseUrl": ".",
+    "paths": {
+      "@web-architect/core": ["./packages/core/src/index.ts"],
+      "@web-architect/catalog": ["./packages/catalog/src/index.ts"],
+      "@web-architect/webnite-adapter": ["./packages/webnite-adapter/src/index.ts"]
+    }
+  },
+  "include": [
+    "src/lib/**/*.ts",
+    "packages/core/src/**/*.ts",
+    "packages/catalog/src/**/*.ts",
+    "packages/webnite-adapter/src/**/*.ts"
+  ]
+}

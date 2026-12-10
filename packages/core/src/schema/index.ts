@@ -47,6 +47,7 @@ export const BuildingOccupancySchema = z.enum([
   'residential',
   'commercial',
   'mixed_use',
+  'single_family',
 ]);
 export type BuildingOccupancy = z.infer<typeof BuildingOccupancySchema>;
 
@@ -196,6 +197,73 @@ export const EdgeRoleSchema = z.enum([
 ]);
 export type EdgeRole = z.infer<typeof EdgeRoleSchema>;
 
+export const SingleFamilyConfigSchema = z.object({
+  /** Single-family structural massing typology: projecting attached garage wing, 1970s Bi-Level, 1900s Queen Anne Victorian, 1900s American Foursquare, 1910s Craftsman Bungalow, or 1880s Second Empire Mansard House. */
+  massingStyle: z
+    .enum([
+      'attached_wing',
+      'bilevel',
+      'victorian_turret',
+      'foursquare',
+      'craftsman_bungalow',
+      'second_empire_house',
+    ])
+    .optional(),
+  /** Forward cantilever overhang of the upper living floor over the lower masonry/garage level on Bi-Level homes (meters, e.g. 0.52m). */
+  bilevelOverhang: z.number().min(0).max(1.1).optional(),
+  /** Subtle 3D vertical board-and-batten / T1-11 wood siding relief strips (authentic 1970s upper siding!). */
+  verticalSidingRelief: z.boolean().optional(),
+  /** Optional octagonal corner turret radius (meters) on 1900s Queen Anne Victorian homes. */
+  turretRadius: z.number().min(1.4).max(2.6).optional(),
+  /** Attached garage wing massing & door configuration */
+  garage: z
+    .object({
+      enabled: z.boolean().default(true),
+      side: z.enum(['left', 'right', 'auto']).default('auto'),
+      bays: z.enum(['1_car', '2_car', '3_car']).default('2_car'),
+      /** Forward projection of the garage wing in front of the main living body (meters) */
+      projectionDepth: z.number().min(0).max(5.0).default(2.4),
+      /** Width of the attached garage wing (meters) */
+      width: z.number().min(3.4).max(10.2).default(6.4),
+      /** Total front-to-back depth of the garage wing (meters) */
+      depth: z.number().min(5.5).max(9.0).default(6.8),
+      /** Place a 2nd-story bonus room above the garage on 2-story homes */
+      bonusRoomAbove: z.boolean().default(false),
+      /** Garage roof silhouette tying back into the main house roof */
+      roofType: z.enum(['front_gable', 'hip']).default('front_gable'),
+    })
+    .optional(),
+  /** Covered front entry porch or pedimented portico */
+  porch: z
+    .object({
+      enabled: z.boolean().default(true),
+      style: z.enum(['full_shed', 'gable_portico', 'hip_portico']).default('full_shed'),
+      depth: z.number().min(1.4).max(3.2).default(2.0),
+      railings: z.boolean().default(true),
+    })
+    .optional(),
+  /** Optional projecting front living-room gable wing (nested cross-gable massing) */
+  frontGableWing: z
+    .object({
+      enabled: z.boolean().default(false),
+      width: z.number().min(3.2).max(5.8).default(4.3),
+      projectionDepth: z.number().min(0.6).max(2.6).default(1.25),
+      stories: z.number().int().min(1).max(2).default(2),
+    })
+    .optional(),
+  /** Rear wooden backyard deck with steps down to grade */
+  rearDeck: z.boolean().default(true),
+  /** Front masonry wainscot height in meters (0 = full siding, ~1.05m = wainscot, ~2.9m = full 1st-story brick front) */
+  frontWainscotHeight: z.number().min(0).max(3.6).default(1.05),
+  /** Subtle 3D horizontal clapboard / vinyl siding shadow relief courses */
+  horizontalSidingRelief: z.boolean().default(true),
+  /** Crisp vertical trim corner boards on convex exterior corners */
+  cornerBoards: z.boolean().default(true),
+  /** Centered arched Palladian foyer window above the front porch on 2-story homes */
+  palladianFoyerWindow: z.boolean().default(false),
+});
+export type SingleFamilyConfig = z.infer<typeof SingleFamilyConfigSchema>;
+
 export const BuildingProgramSchema = z.object({
   id: z.string().min(1).default('building_01'),
   seed: z.number().int().default(1042),
@@ -225,6 +293,8 @@ export const BuildingProgramSchema = z.object({
   articulationMode: FacadeArticulationModeSchema.optional(),
   /** Number of stepped setback terrace tiers ('auto' scales dynamically with height & footprint size). */
   setbackTiers: SetbackTiersModeSchema.optional(),
+  /** Optional override for single-family attached garage side ('left' | 'right' | 'auto'). */
+  garageSideOverride: z.enum(['left', 'right', 'auto']).optional(),
 });
 export type BuildingProgram = z.infer<typeof BuildingProgramSchema>;
 
@@ -371,6 +441,8 @@ export const StyleGrammarSchema = z.object({
     corniceBracketPattern: z.enum(['uniform', 'paired_clusters']).optional(),
     /** Place miniature paired arched Italianate attic/frieze eyebrow windows directly beneath the overhanging cornice. */
     atticFriezeWindows: z.boolean().optional(),
+    /** Optional single-family detached residential massing configuration (garage wing, front porch, cross-gables, siding). */
+    singleFamily: SingleFamilyConfigSchema.optional(),
     rooftopProps: z
       .array(
         z.object({
@@ -440,6 +512,9 @@ export const CatalogAssetManifestSchema = z.object({
     'interior_column',
     'interior_radiator',
     'quoin',
+    'garage_door',
+    'porch_column',
+    'gable_vent',
   ]),
   tags: z.array(z.string()).default([]),
   eraRange: z.tuple([z.number().int(), z.number().int()]).optional(),
@@ -596,6 +671,18 @@ export interface BuildingBudgetLedger {
   lineItems: BudgetLineItem[];
 }
 
+export interface SingleFamilySiteHint {
+  garageCenterX: number;
+  garageFrontZ: number;
+  garageWidth: number;
+  porchCenterX: number;
+  porchFrontZ: number;
+  houseMinX: number;
+  houseMaxX: number;
+  houseMinZ: number;
+  houseMaxZ: number;
+}
+
 export interface CompiledBuilding {
   id: string;
   seed: number;
@@ -609,6 +696,8 @@ export interface CompiledBuilding {
   terraces: TerraceDeckInfo[];
   lights: RoomLightAnchor[];
   budget: BuildingBudgetLedger;
+  /** Optional site layout hints for detached single-family homes (driveway & front walkway alignment). */
+  siteHint?: SingleFamilySiteHint;
   stats: {
     shellTriangles: number;
     glassTriangles: number;

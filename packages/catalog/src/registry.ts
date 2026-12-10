@@ -1,4 +1,5 @@
 import {
+  CatalogAssetManifestSchema,
   estimateAssetCostAndTier,
   type CatalogAssetManifest,
   type RawMeshData,
@@ -7,12 +8,24 @@ import { HISTORICAL_CATALOG_ENTRIES } from './generators/historicalParts.js';
 import { HIST_1900S_EXPANSION_ENTRIES } from './generators/hist1900s/index.js';
 import { MODERN_CATALOG_ENTRIES } from './generators/modernParts.js';
 import { ROOFTOP_AND_INTERIOR_CATALOG_ENTRIES } from './generators/rooftopAndInteriorParts.js';
-import { loadGlbRawMesh, validateCatalogManifest } from './glb/glbLoader.js';
+import { SUBURBAN_1970S_BILEVEL_ENTRIES } from './generators/suburban1970s/suburban70sBiLevel.js';
+import { FOURSQUARE_CRAFTSMAN_ENTRIES } from './generators/suburban1900s/foursquareAndCraftsman.js';
+import { SECOND_EMPIRE_SFR_ENTRIES } from './generators/suburban1900s/secondEmpireSFR.js';
+import { VICTORIAN_1900S_SFR_ENTRIES } from './generators/suburban1900s/victorianSFR.js';
+import { SUBURBAN_1990S_CATALOG_ENTRIES } from './generators/suburban1990s/index.js';
 
 export interface ProceduralCatalogEntry {
   manifest: CatalogAssetManifest;
   generate: (params?: Record<string, unknown>) => RawMeshData;
 }
+
+export type GlbRawMeshLoader = (
+  uriOrBytes: string | Uint8Array,
+  options?: {
+    normalizeToBounds?: { width: number; height: number; depth: number };
+    groundPivot?: boolean;
+  }
+) => Promise<RawMeshData>;
 
 /**
  * Unified Catalog Registry supporting BOTH:
@@ -27,9 +40,16 @@ export class CatalogRegistry {
   >();
   private readonly meshCache = new Map<string, RawMeshData>();
   private readonly externalGlbBytes = new Map<string, Uint8Array>();
+  private glbLoader: GlbRawMeshLoader | null = null;
+
+  /** Register a GLB loader implementation (e.g. `loadGlbRawMesh` in Node pipelines). */
+  setGlbLoader(loader: GlbRawMeshLoader): this {
+    this.glbLoader = loader;
+    return this;
+  }
 
   registerProcedural(entry: ProceduralCatalogEntry): this {
-    const parsed = validateCatalogManifest(entry.manifest);
+    const parsed = CatalogAssetManifestSchema.parse(entry.manifest);
     const { cost, wealthTier } = estimateAssetCostAndTier(parsed);
     const manifest: CatalogAssetManifest = { ...parsed, cost, wealthTier };
     this.manifests.set(manifest.id, manifest);
@@ -38,7 +58,7 @@ export class CatalogRegistry {
   }
 
   registerGlbAsset(manifestInput: CatalogAssetManifest, glbBytes?: Uint8Array): this {
-    const parsed = validateCatalogManifest(manifestInput);
+    const parsed = CatalogAssetManifestSchema.parse(manifestInput);
     const { cost, wealthTier } = estimateAssetCostAndTier(parsed);
     const manifest: CatalogAssetManifest = { ...parsed, cost, wealthTier };
     this.manifests.set(manifest.id, manifest);
@@ -77,7 +97,12 @@ export class CatalogRegistry {
     }
 
     const bytes = this.externalGlbBytes.get(id);
-    const mesh = await loadGlbRawMesh(bytes ?? manifest.source.uri, {
+    if (!this.glbLoader) {
+      throw new Error(
+        `Cannot load external GLB catalog asset '${id}' without a registered loader (call registry.setGlbLoader(loadGlbRawMesh)).`
+      );
+    }
+    const mesh = await this.glbLoader(bytes ?? manifest.source.uri, {
       groundPivot: true,
       normalizeToBounds: manifest.bounds,
     });
@@ -108,5 +133,10 @@ export function createDefaultCatalogRegistry(): CatalogRegistry {
   for (const entry of HIST_1900S_EXPANSION_ENTRIES) reg.registerProcedural(entry);
   for (const entry of MODERN_CATALOG_ENTRIES) reg.registerProcedural(entry);
   for (const entry of ROOFTOP_AND_INTERIOR_CATALOG_ENTRIES) reg.registerProcedural(entry);
+  for (const entry of SUBURBAN_1990S_CATALOG_ENTRIES) reg.registerProcedural(entry);
+  for (const entry of SUBURBAN_1970S_BILEVEL_ENTRIES) reg.registerProcedural(entry);
+  for (const entry of VICTORIAN_1900S_SFR_ENTRIES) reg.registerProcedural(entry);
+  for (const entry of FOURSQUARE_CRAFTSMAN_ENTRIES) reg.registerProcedural(entry);
+  for (const entry of SECOND_EMPIRE_SFR_ENTRIES) reg.registerProcedural(entry);
   return reg;
 }

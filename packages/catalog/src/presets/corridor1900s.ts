@@ -1052,6 +1052,324 @@ export const CORRIDOR_ITALIANATE_ROW: StyleGrammar = StyleGrammarSchema.parse({
   ],
 });
 
+/**
+ * 8. 1920s Main Street Picture Palace / Lyric Theater
+ * Ornate 2–3 story Art Deco / 1920s tapestry-brick & cream terracotta movie theater with
+ * stepped center parapet tablet, vertical vintage marquee blade sign, theater canopy,
+ * and classical pilasters.
+ */
+export const CORRIDOR_1920S_THEATER: StyleGrammar = StyleGrammarSchema.parse({
+  id: 'corridor_1920s_theater',
+  name: '1920s Main Street Picture Palace',
+  description:
+    'Classic 1920s American small-town movie theater and opera house featuring tapestry-brick and glazed cream terracotta facades, stepped center-tablet parapet, vintage vertical blade marquee sign, and grand canopy entrance.',
+  era: '1920s',
+  eraRange: [1918, 1930],
+  buildingTypes: ['commercial', 'mixed_use'],
+  wallSystem: 'punched_masonry',
+  massing: {
+    defaultRoofType: 'flat_parapet',
+    roofPitchDeg: 24,
+    mansardLowerPitchDeg: 70,
+    parapetHeight: 1.35,
+    eaveOverhang: 0.22,
+    defaultBalconyMode: 'none',
+    balconyDepth: 1.2,
+    loggiaDepth: 1.4,
+    defaultSetbacks: [],
+    raisedBaseHeight: 0,
+    defaultArticulation: 'none',
+    articulationDepth: 1.0,
+    parapetStyle: 'stepped_center_tablet',
+    baseCladdingMode: 'contrasting_base',
+    cornerTrimMode: 'pilasters',
+    awningSpanMode: 'per_bay',
+    tallBladeSign: true,
+    rooftopProps: [
+      {
+        query: { category: 'rooftop_bulkhead', requiredTags: [], preferredTags: ['historical', 'brick'] },
+        count: 1,
+        placement: 'corner',
+      },
+      {
+        query: { category: 'rooftop_vent', requiredTags: [], preferredTags: ['historical'] },
+        count: 2,
+        placement: 'perimeter',
+      },
+    ],
+  },
+  zones: {
+    base: {
+      floorHeight: 4.8,
+      wallThickness: 0.48,
+      targetBayWidth: 3.5,
+      bayPattern: ['storefront', 'entrance', 'storefront'],
+      secondaryBayPattern: ['window', 'window'],
+      sillHeight: 0.4,
+      openingHeight: 3.45,
+      openingWidth: 2.85,
+      minPierWidth: 0.52,
+      doorQuery: {
+        category: 'door',
+        requiredTags: [],
+        preferredTags: ['historical', 'ornate', '1920s', 'art_deco'],
+      },
+    },
+    shaft: {
+      floorHeight: 3.5,
+      wallThickness: 0.42,
+      targetBayWidth: 2.7,
+      bayPattern: ['window', 'window', 'window'],
+      secondaryBayPattern: ['window', 'window'],
+      sillHeight: 0.85,
+      openingHeight: 2.05,
+      openingWidth: 1.28,
+      minPierWidth: 0.65,
+      windowQuery: {
+        category: 'window',
+        requiredTags: [],
+        preferredTags: ['historical', 'chicago_school', 'beaux_arts', 'commercial'],
+      },
+    },
+  },
+  transitions: [
+    { seam: 'ground_to_base', profileId: 'plinth_stepped' },
+    { seam: 'base_to_shaft', profileId: 'belt_course_molded' },
+    { seam: 'shaft_to_crown', profileId: 'cornice_dentil' },
+  ],
+  composition: {
+    symmetryProbability: 1.0,
+    asymmetryMotif: 'expressed_stair_tower',
+    centerAxisMotif: 'entrance_stack',
+    chamferCornerBehavior: 'single_hero',
+    verticalBreakInterval: 0,
+    pianoNobileEmphasis: true,
+    restrictStairwellOffsetToAlley: true,
+    facadeRhythm: 'grouped_tripartite',
+  },
+  interior: {
+    perimeterDepth: 5.2,
+    corridorWidth: 2.2,
+    dropCeiling: false,
+    blindsProbability: 0.25,
+    curtainProbability: 0.45,
+    litRoomProbability: 0.85,
+    interiorColumnSpacing: 5.2,
+    lightFixtureSpacing: 3.2,
+    warmLightColor: [1.0, 0.78, 0.44],
+    coolLightColor: [0.95, 0.92, 0.84],
+  },
+  palette: {
+    exteriorWall: [0.58, 0.27, 0.21], // Warm tapestry red-brick
+    baseWall: [0.85, 0.81, 0.72], // Glazed cream terracotta lobby base
+    trim: [0.91, 0.87, 0.77], // Cream terracotta pilasters & stepped crest
+    roof: [0.27, 0.27, 0.29],
+    metal: [0.24, 0.2, 0.14], // Aged theater bronze
+    balconySlab: [0.78, 0.74, 0.66],
+    deckSurface: [0.46, 0.44, 0.41],
+    interiorWall: [0.9, 0.84, 0.72],
+    interiorFloor: [0.48, 0.24, 0.22],
+    interiorCeiling: [0.94, 0.9, 0.82],
+    glassTint: [0.64, 0.72, 0.78],
+  },
+  paletteVariants: [
+    {
+      id: 'theater_cream_terracotta',
+      name: '1920s Glazed Cream Terracotta & Bronze Theater',
+      preferredTags: ['1920s', 'art_deco', 'terracotta', 'vintage', 'tall_blade'],
+      materialCost: 0,
+      palette: {
+        exteriorWall: [0.87, 0.83, 0.73],
+        baseWall: [0.76, 0.71, 0.62],
+        trim: [0.94, 0.91, 0.83],
+        roof: [0.27, 0.28, 0.3],
+        metal: [0.26, 0.21, 0.14],
+        balconySlab: [0.76, 0.72, 0.65],
+        deckSurface: [0.46, 0.44, 0.41],
+        interiorWall: [0.91, 0.86, 0.76],
+        interiorFloor: [0.5, 0.22, 0.2],
+        interiorCeiling: [0.94, 0.91, 0.84],
+        glassTint: [0.64, 0.72, 0.78],
+      },
+    },
+  ],
+  subStyleFamilies: [
+    {
+      id: 'lyric_picture_palace',
+      name: '1920s Lyric Picture Palace',
+      tags: ['1920s', 'art_deco', 'vintage', 'tall_blade', 'stepped_parapet', 'commercial'],
+    },
+  ],
+});
+
+/**
+ * 9. 1900s–1920s Beaux-Arts Limestone Civic Bank / Town Hall
+ * Dignified 2–3 story dressed Indiana limestone corner landmark with fluted classical pilasters,
+ * tall arched windows, dentil cornice, and a crowning clock belvedere cupola.
+ */
+export const CIVIC_1920S_COURTHOUSE_BANK: StyleGrammar = StyleGrammarSchema.parse({
+  id: 'civic_1920s_courthouse_bank',
+  name: '1920s Beaux-Arts Limestone Civic Bank',
+  description:
+    'Dignified early-20th-century dressed Indiana limestone First National Bank / Town Hall featuring a rusticated stone plinth, fluted classical pilasters, tall arched windows, dentil cornice, and a crowning clock belvedere cupola.',
+  era: '1900s',
+  eraRange: [1895, 1930],
+  buildingTypes: ['commercial', 'mixed_use'],
+  wallSystem: 'punched_masonry',
+  massing: {
+    defaultRoofType: 'flat_parapet',
+    roofPitchDeg: 26,
+    mansardLowerPitchDeg: 70,
+    parapetHeight: 1.25,
+    eaveOverhang: 0.38,
+    defaultBalconyMode: 'none',
+    balconyDepth: 1.3,
+    loggiaDepth: 1.5,
+    defaultSetbacks: [],
+    raisedBaseHeight: 0.45,
+    defaultArticulation: 'none',
+    articulationDepth: 1.0,
+    parapetStyle: 'stepped_center_tablet',
+    baseCladdingMode: 'contrasting_base',
+    cornerTrimMode: 'pilasters',
+    awningSpanMode: 'none',
+    tallBladeSign: false,
+    rooftopProps: [
+      {
+        query: { category: 'rooftop_cupola', requiredTags: [], preferredTags: ['historical', 'italianate', 'edwardian', 'beaux_arts'] },
+        count: 1,
+        placement: 'center',
+      },
+      {
+        query: { category: 'rooftop_chimney', requiredTags: [], preferredTags: ['historical'] },
+        count: 2,
+        placement: 'perimeter',
+      },
+    ],
+  },
+  zones: {
+    base: {
+      floorHeight: 4.9,
+      wallThickness: 0.56,
+      targetBayWidth: 3.6,
+      bayPattern: ['storefront', 'entrance', 'storefront'],
+      secondaryBayPattern: ['window', 'window'],
+      sillHeight: 0.55,
+      openingHeight: 3.4,
+      openingWidth: 2.45,
+      minPierWidth: 0.72,
+      doorQuery: {
+        category: 'door',
+        requiredTags: [],
+        preferredTags: ['historical', 'beaux_arts', 'ornate'],
+      },
+    },
+    shaft: {
+      floorHeight: 3.85,
+      wallThickness: 0.48,
+      targetBayWidth: 3.0,
+      bayPattern: ['window', 'window', 'window'],
+      secondaryBayPattern: ['window', 'window'],
+      sillHeight: 0.78,
+      openingHeight: 2.35,
+      openingWidth: 1.42,
+      minPierWidth: 0.78,
+      windowQuery: {
+        category: 'window',
+        requiredTags: [],
+        preferredTags: ['historical', 'beaux_arts', 'arched', 'ornate'],
+      },
+    },
+  },
+  transitions: [
+    { seam: 'ground_to_base', profileId: 'plinth_stepped' },
+    { seam: 'base_to_shaft', profileId: 'belt_course_molded' },
+    { seam: 'shaft_to_crown', profileId: 'cornice_dentil' },
+  ],
+  composition: {
+    symmetryProbability: 1.0,
+    asymmetryMotif: 'expressed_stair_tower',
+    centerAxisMotif: 'entrance_stack',
+    chamferCornerBehavior: 'single_hero',
+    verticalBreakInterval: 0,
+    pianoNobileEmphasis: true,
+    restrictStairwellOffsetToAlley: true,
+    facadeRhythm: 'punched_individual',
+  },
+  interior: {
+    perimeterDepth: 5.4,
+    corridorWidth: 2.4,
+    dropCeiling: false,
+    blindsProbability: 0.3,
+    curtainProbability: 0.25,
+    litRoomProbability: 0.72,
+    interiorColumnSpacing: 5.5,
+    lightFixtureSpacing: 3.4,
+    warmLightColor: [1.0, 0.84, 0.58],
+    coolLightColor: [0.92, 0.93, 0.95],
+  },
+  palette: {
+    exteriorWall: [0.82, 0.79, 0.72], // Dressed Indiana cream limestone
+    baseWall: [0.73, 0.7, 0.63], // Rusticated limestone plinth
+    trim: [0.89, 0.86, 0.8], // Carved limestone pilasters & cornice
+    roof: [0.27, 0.32, 0.3], // Patinated copper/slate roof cap
+    metal: [0.24, 0.29, 0.25], // Aged bronze & verdigris cupola accents
+    balconySlab: [0.76, 0.73, 0.67],
+    deckSurface: [0.54, 0.52, 0.48],
+    interiorWall: [0.93, 0.9, 0.84],
+    interiorFloor: [0.58, 0.54, 0.48],
+    interiorCeiling: [0.95, 0.94, 0.9],
+    glassTint: [0.64, 0.73, 0.8],
+  },
+  paletteVariants: [
+    {
+      id: 'civic_indiana_limestone',
+      name: 'Indiana Cream Limestone & Bronze Civic Bank',
+      preferredTags: ['beaux_arts', 'ornate', 'clock', 'limestone'],
+      materialCost: 0,
+      palette: {
+        exteriorWall: [0.82, 0.79, 0.72],
+        baseWall: [0.73, 0.7, 0.63],
+        trim: [0.89, 0.86, 0.8],
+        roof: [0.27, 0.32, 0.3],
+        metal: [0.24, 0.29, 0.25],
+        balconySlab: [0.76, 0.73, 0.67],
+        deckSurface: [0.54, 0.52, 0.48],
+        interiorWall: [0.93, 0.9, 0.84],
+        interiorFloor: [0.58, 0.54, 0.48],
+        interiorCeiling: [0.95, 0.94, 0.9],
+        glassTint: [0.64, 0.73, 0.8],
+      },
+    },
+    {
+      id: 'civic_sandstone_courthouse',
+      name: 'Warm Sandstone & Patinated Copper Courthouse',
+      preferredTags: ['beaux_arts', 'edwardian', 'ornate', 'sandstone'],
+      materialCost: 0,
+      palette: {
+        exteriorWall: [0.76, 0.69, 0.59],
+        baseWall: [0.66, 0.59, 0.5],
+        trim: [0.85, 0.79, 0.7],
+        roof: [0.25, 0.34, 0.3],
+        metal: [0.22, 0.34, 0.29],
+        balconySlab: [0.72, 0.66, 0.58],
+        deckSurface: [0.5, 0.47, 0.43],
+        interiorWall: [0.92, 0.89, 0.83],
+        interiorFloor: [0.52, 0.46, 0.38],
+        interiorCeiling: [0.95, 0.93, 0.89],
+        glassTint: [0.65, 0.73, 0.79],
+      },
+    },
+  ],
+  subStyleFamilies: [
+    {
+      id: 'beaux_arts_civic_bank',
+      name: 'Beaux-Arts Limestone Civic Landmark',
+      tags: ['beaux_arts', 'ornate', 'clock', 'edwardian', 'commercial'],
+    },
+  ],
+});
+
 export const CORRIDOR_1900S_GRAMMARS: readonly StyleGrammar[] = [
   CORRIDOR_STEPPED_BLOCK,
   CORRIDOR_BUFF_COMMERCIAL,
@@ -1065,12 +1383,16 @@ export const CORRIDOR_1900S_GRAMMARS: readonly StyleGrammar[] = [
 export interface CorridorSlotSpec {
   id: string;
   label: string;
-  /** World X center along the street frontage (packed edge-to-edge!). */
+  /** World X center along the street frontage (packed edge-to-edge on urban corridors, or spaced with grass yards on suburban streets!). */
   offsetX: number;
   /** World Z offset so front street facades align (or subtly recess by 0.55-0.90m!) along the sidewalk line. */
   offsetZ: number;
   /** Subtle street-line front setback in meters (0 if flush on sidewalk, ~0.55-0.90m if recessed between forward neighbors). */
   frontSetback: number;
+  /** True when this slot is a detached single-family suburban lot with grass yards, driveway & walkway. */
+  isSuburbanDetached?: boolean;
+  /** Total residential lot width including side yards (when detached). */
+  lotWidth?: number;
   width: number;
   depth: number;
   grammar: StyleGrammar;

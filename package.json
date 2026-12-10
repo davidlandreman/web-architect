@@ -1,20 +1,40 @@
 {
   "name": "web-architect",
   "version": "0.1.0",
-  "private": true,
+  "description": "Deterministic procedural micro-polygon architecture compiler, 194-piece architectural catalog, stylized/cartoon renderer & city-scale Webnite manager for Three.js WebGPU",
   "type": "module",
+  "files": [
+    "dist/lib",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/lib/types/src/lib/index.d.ts",
+      "import": "./dist/lib/web-architect.js"
+    }
+  },
   "workspaces": [
     "packages/*",
     "apps/*"
   ],
   "scripts": {
     "dev": "npm --workspace=@web-architect/demo run dev",
-    "build": "npm run build:packages && npm --workspace=@web-architect/demo run build",
+    "build": "npm run build:packages && npm run build:lib && npm --workspace=@web-architect/demo run build",
     "build:packages": "npm --workspace=@web-architect/core run build && npm --workspace=@web-architect/catalog run build && npm --workspace=@web-architect/llm run build && npm --workspace=@web-architect/webnite-adapter run build",
+    "build:lib": "vite build --config vite.lib.config.ts && tsc -p tsconfig.lib.json",
+    "prepare": "npm run build:lib",
     "typecheck": "tsc -b packages/core packages/catalog packages/llm packages/webnite-adapter && npm --workspace=@web-architect/demo run typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
-    "bake:catalog": "tsx packages/catalog/scripts/bake-catalog.ts"
+    "bake:catalog": "tsx packages/catalog/scripts/bake-catalog.ts",
+    "bake:catalog:wnite": "tsx packages/catalog/scripts/bake-catalog-wnite.ts"
+  },
+  "dependencies": {
+    "zod": "^3.24.2"
+  },
+  "peerDependencies": {
+    "three": ">=0.180.0",
+    "webnite": "*"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

@@ -28,6 +28,7 @@ import {
 } from '../math/polygon.js';
 import { SeededRandom } from '../math/prng.js';
 import { buildDeckRailing, solvePolygonRoof } from '../roof/roofSolver.js';
+import { compileSingleFamilyBuilding } from './compileSingleFamily.js';
 import {
   BuildingProgramSchema,
   StyleGrammarSchema,
@@ -66,6 +67,11 @@ export function compileBuilding(
 ): CompiledBuilding {
   const program = BuildingProgramSchema.parse(programInput);
   const grammar = StyleGrammarSchema.parse(grammarInput);
+
+  if (grammar.massing.singleFamily || program.occupancy === 'single_family') {
+    return compileSingleFamilyBuilding(program, grammar, catalogAssets);
+  }
+
   const rng = new SeededRandom(program.seed);
   const totalBudget = computeBuildingBudget(program.wealth);
 

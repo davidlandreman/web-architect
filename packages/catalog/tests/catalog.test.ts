@@ -14,10 +14,10 @@ import {
 } from '../src/index.js';
 
 describe('@web-architect/catalog', () => {
-  it('generates all 194 hyper-detailed procedural catalog micro-meshes with valid geometry & normals', async () => {
+  it('generates all 239 hyper-detailed procedural catalog micro-meshes with valid geometry & normals', async () => {
     const registry = createDefaultCatalogRegistry();
     const manifests = registry.listManifests();
-    expect(manifests.length).toBeGreaterThanOrEqual(194);
+    expect(manifests.length).toBeGreaterThanOrEqual(239);
 
     let totalCatalogTris = 0;
     let badPositions = 0;
@@ -276,5 +276,235 @@ describe('@web-architect/catalog', () => {
     expect(storefrontsUsed.size).toBeGreaterThanOrEqual(3);
     expect(doorsUsed.size).toBeGreaterThanOrEqual(3);
     expect(windowsUsed.size).toBeGreaterThanOrEqual(3);
+  });
+
+  it('builds detached 1990s Suburban single-family homes and a 5-house subdivision street with garages, porches, and varied palettes', () => {
+    const registry = createDefaultCatalogRegistry();
+    const manifests = registry.listManifests();
+
+    const subSlots = generateCustomCorridorSpecs(1994, {
+      presetIds: [
+        'suburban_1990s_colonial',
+        'suburban_1990s_neo_eclectic',
+        'suburban_1990s_ranch',
+      ],
+      count: 5,
+    });
+    expect(subSlots).toHaveLength(5);
+
+    const palettes = new Set<string>();
+    let sawGarageDoor = false;
+    let sawPorchCol = false;
+    let sawGableVent = false;
+    let sawPalladian = false;
+
+    for (const slot of subSlots) {
+      expect(slot.isSuburbanDetached).toBe(true);
+      expect(slot.program.footprint.edgeExposures.every((e) => e !== 'party_wall')).toBe(true);
+
+      const compiled = compileBuilding(slot.program, slot.grammar, manifests);
+      const report = validateCompiledBuilding(compiled);
+      expect(report.valid, `${slot.id}: ${JSON.stringify(report.issues)}`).toBe(true);
+      expect(compiled.siteHint).toBeDefined();
+      expect(compiled.stats.roomCount).toBeGreaterThanOrEqual(4);
+      palettes.add(compiled.stats.materialPaletteName);
+
+      if (compiled.instances.some((i) => i.meta.role === 'garage_door')) sawGarageDoor = true;
+      if (compiled.instances.some((i) => i.meta.role === 'porch_column')) sawPorchCol = true;
+      if (compiled.instances.some((i) => i.meta.role === 'gable_vent')) sawGableVent = true;
+      if (compiled.instances.some((i) => i.meta.role === 'palladian_foyer_window')) sawPalladian = true;
+    }
+
+    expect(palettes.size).toBeGreaterThanOrEqual(4);
+    expect(sawGarageDoor).toBe(true);
+    expect(sawPorchCol).toBe(true);
+    expect(sawGableVent).toBe(true);
+    expect(sawPalladian).toBe(true);
+  });
+
+  it('builds a detached 1970s Bi-Level (Raised Ranch) neighborhood street with cantilevered uppers, tuck-under garages, and varied 70s palettes', () => {
+    const registry = createDefaultCatalogRegistry();
+    const manifests = registry.listManifests();
+
+    const biSlots = generateCustomCorridorSpecs(1974, {
+      presetIds: ['suburban_1970s_bilevel'],
+      count: 5,
+    });
+    expect(biSlots).toHaveLength(5);
+
+    const palettes = new Set<string>();
+    let sawPictureWin = false;
+    let sawSliderWin = false;
+    let sawBasementWin = false;
+    let sawGarageDoor = false;
+
+    for (const slot of biSlots) {
+      expect(slot.isSuburbanDetached).toBe(true);
+      const compiled = compileBuilding(slot.program, slot.grammar, manifests);
+      const report = validateCompiledBuilding(compiled);
+      expect(report.valid, `${slot.id}: ${JSON.stringify(report.issues)}`).toBe(true);
+      expect(compiled.siteHint).toBeDefined();
+      expect(compiled.stats.floorCount).toBe(2);
+      palettes.add(compiled.stats.materialPaletteName);
+
+      if (compiled.instances.some((i) => i.meta.role === 'living_picture_window')) sawPictureWin = true;
+      if (compiled.instances.some((i) => i.meta.role === 'bedroom_slider_window')) sawSliderWin = true;
+      if (compiled.instances.some((i) => i.meta.role === 'basement_window')) sawBasementWin = true;
+      if (compiled.instances.some((i) => i.meta.role === 'garage_door')) sawGarageDoor = true;
+    }
+
+    expect(palettes.size).toBeGreaterThanOrEqual(4);
+    expect(sawPictureWin).toBe(true);
+    expect(sawSliderWin).toBe(true);
+    expect(sawBasementWin).toBe(true);
+    expect(sawGarageDoor).toBe(true);
+  });
+
+  it('builds detached 1900s Queen Anne Victorian homes with octagonal turrets, wraparound porches, gingerbread crests, and Painted Lady palettes', () => {
+    const registry = createDefaultCatalogRegistry();
+    const manifests = registry.listManifests();
+
+    const vicSlots = generateCustomCorridorSpecs(1898, {
+      presetIds: ['victorian_1900s_sfr'],
+      count: 5,
+    });
+    expect(vicSlots).toHaveLength(5);
+
+    const palettes = new Set<string>();
+    let sawTurretWin = false;
+    let sawTurretFinial = false;
+    let sawGableCrest = false;
+    let sawPorchCol = false;
+    let sawAtticWin = false;
+
+    for (const slot of vicSlots) {
+      expect(slot.isSuburbanDetached).toBe(true);
+      const compiled = compileBuilding(slot.program, slot.grammar, manifests);
+      const report = validateCompiledBuilding(compiled);
+      expect(report.valid, `${slot.id}: ${JSON.stringify(report.issues)}`).toBe(true);
+      expect(compiled.siteHint).toBeDefined();
+      expect(compiled.siteHint?.garageWidth).toBe(0);
+      // Every house with a rear deck MUST have a door opening onto that deck!
+      if (slot.grammar.massing.singleFamily?.rearDeck) {
+        expect(
+          compiled.instances.some((i) => i.meta.role === 'rear_deck_door' || i.meta.role === 'patio_door'),
+          `${slot.id} has a rear deck without a rear deck door!`
+        ).toBe(true);
+      }
+      expect(compiled.stats.floorCount).toBe(2);
+      palettes.add(compiled.stats.materialPaletteName);
+
+      if (compiled.instances.some((i) => i.meta.role === 'turret_window')) sawTurretWin = true;
+      if (compiled.instances.some((i) => i.meta.role === 'turret_finial')) sawTurretFinial = true;
+      if (compiled.instances.some((i) => i.meta.role === 'gingerbread_gable_crest')) sawGableCrest = true;
+      if (compiled.instances.some((i) => i.meta.role === 'porch_column')) sawPorchCol = true;
+      if (compiled.instances.some((i) => i.meta.role === 'gable_attic_window')) sawAtticWin = true;
+    }
+
+    expect(palettes.size).toBeGreaterThanOrEqual(4);
+    expect(sawTurretWin).toBe(true);
+    expect(sawTurretFinial).toBe(true);
+    expect(sawGableCrest).toBe(true);
+    expect(sawPorchCol).toBe(true);
+    expect(sawAtticWin).toBe(true);
+  });
+
+  it('builds a mixed 1900s Historic Street with American Foursquares, Craftsman Bungalows, Second Empire Mansard Houses, and Queen Anne Victorians', () => {
+    const registry = createDefaultCatalogRegistry();
+    const manifests = registry.listManifests();
+
+    const slots = generateCustomCorridorSpecs(1906, {
+      presetIds: [
+        'second_empire_1880s_sfr',
+        'victorian_1900s_sfr',
+        'foursquare_1900s_sfr',
+        'craftsman_1910s_sfr',
+      ],
+      count: 6,
+    });
+    expect(slots).toHaveLength(6);
+
+    let sawFoursquareDormer = false;
+    let sawCraftsmanKneeBrace = false;
+    let sawCraftsmanTripartite = false;
+    let sawSecondEmpireDormer = false;
+    let sawSecondEmpireBay = false;
+
+    for (const slot of slots) {
+      expect(slot.isSuburbanDetached).toBe(true);
+      const compiled = compileBuilding(slot.program, slot.grammar, manifests);
+      const report = validateCompiledBuilding(compiled);
+      expect(report.valid, `${slot.id}: ${JSON.stringify(report.issues)}`).toBe(true);
+      expect(compiled.siteHint).toBeDefined();
+      expect(compiled.siteHint?.garageWidth).toBe(0);
+      // Every house with a rear deck MUST have a door opening onto that deck!
+      if (slot.grammar.massing.singleFamily?.rearDeck) {
+        expect(
+          compiled.instances.some((i) => i.meta.role === 'rear_deck_door' || i.meta.role === 'patio_door'),
+          `${slot.id} has a rear deck without a rear deck door!`
+        ).toBe(true);
+      }
+
+      if (compiled.instances.some((i) => i.meta.role === 'foursquare_dormer_window')) sawFoursquareDormer = true;
+      if (compiled.instances.some((i) => i.meta.role === 'craftsman_knee_brace')) sawCraftsmanKneeBrace = true;
+      if (compiled.instances.some((i) => i.meta.role === 'living_tripartite_window')) sawCraftsmanTripartite = true;
+      if (compiled.instances.some((i) => i.meta.role === 'mansard_dormer')) sawSecondEmpireDormer = true;
+      if (compiled.instances.some((i) => i.meta.role === 'bay_window')) sawSecondEmpireBay = true;
+    }
+
+    expect(sawFoursquareDormer).toBe(true);
+    expect(sawCraftsmanKneeBrace).toBe(true);
+    expect(sawCraftsmanTripartite).toBe(true);
+    expect(sawSecondEmpireDormer).toBe(true);
+    expect(sawSecondEmpireBay).toBe(true);
+
+    // Explicitly verify the 1910s Brick Side-Gable Shed-Dormer Craftsman Foursquare variant
+    const fsPreset = DEMO_PRESETS.find((p) => p.id === 'foursquare_1900s_sfr')!;
+    const brickFs = compileBuilding(
+      {
+        ...fsPreset.defaultProgram,
+        roofType: 'gable',
+        paletteVariantId: 'fs_craftsman_dark_brick',
+        seed: 1918,
+      },
+      fsPreset.grammar,
+      manifests
+    );
+    expect(validateCompiledBuilding(brickFs).valid).toBe(true);
+    expect(brickFs.instances.some((i) => i.meta.role === 'accent_square_window')).toBe(true);
+    expect(brickFs.instances.some((i) => i.meta.role === 'tripartite_upper_window')).toBe(true);
+    expect(brickFs.instances.some((i) => i.meta.role === 'foursquare_dormer_window')).toBe(true);
+    expect(brickFs.instances.some((i) => i.meta.role === 'craftsman_knee_brace')).toBe(true);
+
+    // Regression: porch steps must ALWAYS be either directly centered in front of the door OR 100% offset!
+    let sawCenteredSteps = false;
+    let sawFullyOffsetSteps = false;
+    for (let s = 0; s < 16; s++) {
+      const b = compileBuilding(
+        {
+          ...fsPreset.defaultProgram,
+          roofType: 'gable',
+          paletteVariantId: 'fs_craftsman_dark_brick',
+          seed: 1900 + s * 17,
+        },
+        fsPreset.grammar,
+        manifests
+      );
+      const doorInst = b.instances.find((i) => i.meta.role === 'entrance_door');
+      expect(doorInst).toBeDefined();
+      const doorX = doorInst!.matrix[12];
+      const stairX = b.siteHint!.porchCenterX;
+      const dist = Math.abs(stairX - doorX);
+      const isDirectlyAligned = dist < 0.05;
+      const isFullyOffset = dist > 2.2;
+      expect(
+        isDirectlyAligned || isFullyOffset,
+        `Seed ${1900 + s * 17}: steps (x=${stairX.toFixed(2)}) must never sit half-way in front of door (x=${doorX.toFixed(2)})`
+      ).toBe(true);
+      if (isDirectlyAligned) sawCenteredSteps = true;
+      if (isFullyOffset) sawFullyOffsetSteps = true;
+    }
+    expect(sawCenteredSteps).toBe(true);
+    expect(sawFullyOffsetSteps).toBe(true);
   });
 });

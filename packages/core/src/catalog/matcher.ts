@@ -97,6 +97,9 @@ const CATEGORY_BASE_COST: Record<CatalogAssetManifest['category'], number> = {
   interior_column: 28,
   interior_radiator: 14,
   quoin: 18,
+  garage_door: 46,
+  porch_column: 20,
+  gable_vent: 14,
 };
 
 /**
@@ -315,7 +318,12 @@ export class BuildingPaletteMatcher {
       for (const sub of activeSubStyle) {
         if (tagSet.has(sub)) baseScore += 7.0;
       }
-      if (asset.buildingTypes.includes(ctx.occupancy)) baseScore += 3.5;
+      if (
+        asset.buildingTypes.includes(ctx.occupancy) ||
+        (ctx.occupancy === 'single_family' && asset.buildingTypes.includes('residential'))
+      ) {
+        baseScore += 3.5;
+      }
 
       if (asset.eraRange) {
         const overlap =
