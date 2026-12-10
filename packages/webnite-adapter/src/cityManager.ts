@@ -79,8 +79,24 @@ export interface WebArchitectCityManagerOptions {
     bucket: ShellMaterialBucket,
     material: MeshStandardNodeMaterial
   ) => void;
-  /** Optional hook invoked once on the shared Realism window glass material. */
-  readonly customizeGlassMaterial?: (material: MeshStandardNodeMaterial) => void;
+  /**
+   * Optional hook invoked once on the shared Realism window glass material, receiving
+   * `uNightFactor` so host apps can attach custom multi-layer parallax interiors or weathering.
+   */
+  readonly customizeGlassMaterial?: (
+    material: MeshStandardNodeMaterial,
+    context?: { readonly uNightFactor: any }
+  ) => void;
+  /**
+   * Optional hook invoked once per building after non-indexed window pane geometry (6 vertices/pane)
+   * and `aWindowEmissive` are initialized — ideal for attaching per-pane parallax UVs & layer metadata.
+   */
+  readonly onWindowGeometryCreated?: (
+    buildingId: string,
+    compiled: CompiledBuilding,
+    geometry: THREE.BufferGeometry,
+    paneCount: number
+  ) => void;
   /**
    * Optional hook invoked once per catalog asset before registering its shared Webnite batch,
    * allowing host apps to attach subtle PBR normal/roughness maps or WebSubstrate customizers
@@ -455,6 +471,12 @@ export class WebArchitectCityManager {
     bucket: ShellMaterialBucket,
     geometry: THREE.BufferGeometry
   ) => void;
+  private readonly onWindowGeometryCreated?: (
+    buildingId: string,
+    compiled: CompiledBuilding,
+    geometry: THREE.BufferGeometry,
+    paneCount: number
+  ) => void;
   private readonly customizeCatalogMaterial?: (
     manifest: CatalogAssetManifest,
     options: WebniteMaterialOptions
@@ -482,6 +504,7 @@ export class WebArchitectCityManager {
     this.defaultBatchCapacity = Math.max(32, options.defaultCatalogBatchCapacity ?? 256);
     this.stylizedOptions = options.stylizedOptions ?? {};
     this.onShellGeometryCreated = options.onShellGeometryCreated;
+    this.onWindowGeometryCreated = options.onWindowGeometryCreated;
     this.customizeCatalogMaterial = options.customizeCatalogMaterial;
     this.renderMode = options.initialRenderMode ?? (this.webnite ? 'realism' : 'stylized');
 
@@ -536,7 +559,9 @@ export class WebArchitectCityManager {
     this.realismWindowMat.emissiveNode = attribute('aWindowEmissive', 'vec3').mul(
       this.uNightFactor.mul(1.85)
     );
-    options.customizeGlassMaterial?.(this.realismWindowMat);
+    options.customizeGlassMaterial?.(this.realismWindowMat, {
+      uNightFactor: this.uNightFactor,
+    });
 
     if (options.stylizedSolidMaterial) {
       this.stylizedSolidMat = options.stylizedSolidMaterial;
@@ -819,6 +844,7 @@ export class WebArchitectCityManager {
         compiled.program.occupancy,
         compiled.program.seed
       );
+      this.onWindowGeometryCreated?.(id, compiled, winGeo, stylized.windowPaneCount);
       const realismWinMesh = new THREE.Mesh(winGeo, this.realismWindowMat);
       realismWinMesh.castShadow = false;
       realismWinMesh.receiveShadow = true;
