@@ -31,7 +31,9 @@ export interface WebniteSystemLike {
     capacity?: number
   ): unknown;
   add(mesh: any): unknown;
+  addMany?(meshes: any[]): unknown;
   remove(mesh: any): unknown;
+  markStaticDirty?(batchKey?: string): unknown;
 }
 
 export type ShellMaterialBucket =
@@ -697,12 +699,25 @@ export class WebArchitectCityManager {
     }
 
     const batchKey = `webarch:cat:${assetId}`;
+    // Flush wall ornaments/windows/doors sit directly on shadow-casting building shells and don't
+    // need duplicate directional shadow-map passes; projecting masses keep full shadow casting.
+    const cat = manifest.category;
+    const castsShadow =
+      cat === 'awning' ||
+      cat === 'balcony_railing' ||
+      cat === 'balcony_bracket' ||
+      cat === 'fire_escape' ||
+      cat === 'rooftop_water_tower' ||
+      cat === 'rooftop_pergola' ||
+      cat === 'rooftop_hvac' ||
+      cat === 'rooftop_chimney' ||
+      cat === 'dormer';
     let materialOptions: WebniteMaterialOptions = {
       color: 0xffffff,
       useInstanceColor: true,
       roughness: manifest.roughness,
       metalness: manifest.metalness,
-      castShadow: true,
+      castShadow: castsShadow,
       receiveShadow: true,
     };
     if (this.customizeCatalogMaterial) {
@@ -949,6 +964,7 @@ export class WebArchitectCityManager {
     const quat = new THREE.Quaternion();
     const scl = new THREE.Vector3();
 
+    const newlyCreated: WebniteMesh[] = [];
     for (const inst of instances) {
       const batch = this.catalogBatches.get(inst.assetId);
       if (!batch) continue;
@@ -956,7 +972,18 @@ export class WebArchitectCityManager {
       const mesh = new WebniteMesh(batch.geometry, batch.materialOptions, batch.batchKey);
       const col: RGBTuple = inst.color ?? batch.manifest.defaultColor ?? [0.78, 0.77, 0.74];
       mesh.color.setRGB(col[0], col[1], col[2]);
-      mesh.importance = record.importance;
+      // Secondary small ornaments shed first at aerial distance while staying crisp up close
+      const mCat = batch.manifest.category;
+      const catWeight =
+        mCat === 'cornice_bracket' ||
+        mCat === 'sconce' ||
+        mCat === 'window_accessory' ||
+        mCat === 'facade_ornament' ||
+        mCat === 'gable_vent' ||
+        mCat === 'rooftop_vent'
+          ? 0.55
+          : 1.0;
+      mesh.importance = record.importance * catWeight;
       if (inst.customParam !== undefined) {
         mesh.customParam = inst.customParam;
       }
@@ -968,10 +995,22 @@ export class WebArchitectCityManager {
       mesh.quaternion.copy(quat);
       mesh.scale.copy(scl);
       mesh.updateMatrixWorld(true);
+      mesh.matrixAutoUpdate = false;
+      (mesh as { staticTransform?: boolean }).staticTransform = true;
       mesh.visible = record.visible && this.renderMode === 'realism';
 
-      this.webnite.add(mesh);
+      newlyCreated.push(mesh);
       record.webniteMeshes.push(mesh);
+    }
+
+    if (newlyCreated.length > 0) {
+      if (typeof this.webnite.addMany === 'function') {
+        this.webnite.addMany(newlyCreated);
+      } else {
+        for (const m of newlyCreated) {
+          this.webnite.add(m);
+        }
+      }
     }
 
     record.webniteAttached = true;
@@ -988,6 +1027,7 @@ export class WebArchitectCityManager {
     const scl = new THREE.Vector3();
 
     let meshIdx = 0;
+    const dirtyKeys = new Set<string>();
     for (const inst of record.compiled.instances) {
       if (!this.catalogBatches.has(inst.assetId)) continue;
       const mesh = record.webniteMeshes[meshIdx++];
@@ -998,7 +1038,14 @@ export class WebArchitectCityManager {
       mesh.position.copy(pos);
       mesh.quaternion.copy(quat);
       mesh.scale.copy(scl);
+      mesh.updateMatrix();
       mesh.updateMatrixWorld(true);
+      dirtyKeys.add(mesh.batchKey);
+    }
+    const markDirty = (this.webnite as { markStaticDirty?: (k?: string) => void } | null)
+      ?.markStaticDirty;
+    if (markDirty) {
+      for (const k of dirtyKeys) markDirty.call(this.webnite, k);
     }
   }
 
@@ -1023,8 +1070,15 @@ export class WebArchitectCityManager {
     record.realismGroup.visible = showRealism;
     record.stylizedGroup.visible = showStylized;
     const showWebnite = record.visible && this.renderMode === 'realism';
+    let anyChanged = false;
     for (const m of record.webniteMeshes) {
-      m.visible = showWebnite;
+      if (m.visible !== showWebnite) {
+        m.visible = showWebnite;
+        anyChanged = true;
+      }
+    }
+    if (anyChanged) {
+      (this.webnite as { markStaticDirty?: () => void } | null)?.markStaticDirty?.();
     }
   }
 
